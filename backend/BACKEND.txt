@@ -1,0 +1,47 @@
+wersja python >= 3.11
+
+instrukcja odtworzenia środowiska:
+    python -m venv .venv
+    Windows - .\.venv\Scripts\Activate.ps1 | Linux,macOS - source .venv/bin/activate
+    python -m pip install --upgrade pip
+    python -m pip install -r requirements-dev.txt
+    python -m pip install -e .
+
+
+BIBLIOTEKI:
+
+Rdzeń
+    - fastapi: framework do budowy API (routing, Depends, automatyczna dokumentacja /docs).
+    - uvicorn: serwer ASGI, który uruchamia aplikację (uvicorn app.main:app).
+    - pydantic: walidacja i serializacja danych (schematy). Instaluje się razem z FastAPI.
+    - pydantic-settings: wczytywanie konfiguracji z .env i zmiennych środowiskowych.
+
+Baza danych
+    - sqlalchemy: ORM, czyli modele jako klasy Pythona zamiast surowego SQL.
+    - alembic: migracje (wersjonowanie zmian schematu bazy).
+    - psycopg (lub asyncpg): sterownik do PostgreSQL.
+    - sqlmodel: alternatywa, która łączy SQLAlchemy i Pydantic w jednej klasie (prostsza na start, mniej elastyczna).
+
+Bezpieczeństwo
+    - pyjwt: tworzenie i weryfikacja tokenów JWT.
+    - pwdlib[argon2] (lub passlib[bcrypt]): hashowanie haseł. Nigdy nie trzymaj haseł jawnym tekstem.
+    - python-multipart: potrzebne do formularzy i logowania przez OAuth2PasswordRequestForm.
+    - email-validator: pozwala używać EmailStr w schematach.
+
+Testy i jakość kodu
+    - pytest: framework testowy.
+    - httpx: klient HTTP, na którym działa TestClient. Przydaje się też do testów async i do wywołań zewnętrznych API.
+    - ruff: linter i formatter w jednym (zastępuje flake8, isort, black).
+    - mypy (lub pyright): sprawdzanie typów.
+
+Opcjonalnie, gdy projekt rośnie
+    - redis: cache, sesje, limity zapytań.
+    - celery (lub arq): zadania w tle, np. wysyłka maili. Do prostych rzeczy wystarczą wbudowane BackgroundTasks z FastAPI.
+    - slowapi: rate limiting.
+    - structlog (lub wbudowane logging): logi.
+    - sentry-sdk: monitoring błędów na produkcji.
+    - gunicorn: menedżer procesów z workerami uvicorn na produkcji.
+
+Narzędzia do zarządzania
+    - uv (lub poetry): zarządzanie zależnościami i środowiskiem wirtualnym.
+    - docker: kontener do uruchamiania aplikacji i bazy.
