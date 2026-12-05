@@ -1,0 +1,12 @@
+# Sekrety i lokalne dane – nigdy niecommitować
+.env
+*.local
+*.log
+
+# Artefakty builda w katalogu głównym (backend ma własny .gitignore)
+target/
+
+# Pliki edytora
+.idea/
+.vscode/
+*.iml

@@ -1,0 +1,43 @@
+@startuml LK-02_wystawienie-recepty
+title LK-02 Wystawienie recepty
+skinparam shadowing false
+autonumber
+
+actor Lekarz
+participant "Frontend\n(React)" as FE
+participant "Backend\n(Spring Boot)" as BE
+database "PostgreSQL" as DB
+participant "P1 e-recepta\n(w projekcie: mock)" as P1
+participant "Moduł powiadomień" as NOTIF
+actor Pacjent
+
+Lekarz -> FE : otwiera wizytę, "Wystaw receptę"
+Lekarz -> FE : leki, dawkowanie, ilość, odpłatność
+FE -> BE : POST /appointments/{id}/prescriptions
+BE -> DB : pobierz dane pacjenta i sprawdź wymagane pola
+
+alt brak wymaganych danych, np. PESEL (3a)
+  BE --> FE : 422 + brakujące pola
+  FE --> Lekarz : komunikat
+else dane kompletne
+  BE -> P1 : wystaw e-receptę
+  alt P1 dostępny
+    P1 --> BE : kod recepty
+    BE -> DB : zapisz receptę w karcie pacjenta (status "wystawiona")
+    BE -> NOTIF : kod recepty
+    NOTIF -> Pacjent : SMS / e-mail z kodem
+    BE --> FE : 201 Created
+    FE --> Lekarz : recepta wystawiona
+  else P1 niedostępny (4a)
+    BE -> DB : zapisz receptę (status "oczekująca")
+    BE --> FE : 202 Accepted
+    FE --> Lekarz : zapisano, wysyłka później
+    ...później (zadanie cykliczne)...
+    BE -> P1 : ponów wysyłkę
+    P1 --> BE : kod recepty
+    BE -> DB : status "wystawiona"
+    BE -> NOTIF : kod recepty
+    NOTIF -> Pacjent : SMS / e-mail z kodem
+  end
+end
+@enduml

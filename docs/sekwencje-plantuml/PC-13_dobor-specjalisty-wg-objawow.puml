@@ -1,0 +1,49 @@
+@startuml PC-13_dobor-specjalisty-wg-objawow
+title PC-13 Dobór specjalisty na podstawie objawów (z PC-05)
+skinparam shadowing false
+autonumber
+
+actor Pacjent
+participant "Frontend\n(React)" as FE
+participant "Backend\n(Spring Boot)" as BE
+participant "Serwis AI\n(FastAPI)" as AI
+participant "Model językowy\n(usługa zewnętrzna)" as LLM
+database "PostgreSQL" as DB
+
+Pacjent -> FE : "Pomóż mi wybrać specjalistę"
+FE --> Pacjent : informacja: to nie jest diagnoza, prośba o akceptację
+Pacjent -> FE : akceptuje i opisuje objawy
+FE -> BE : POST /assistant/symptoms {opis}
+BE -> BE : reguły sygnałów alarmowych
+
+alt sygnały stanu nagłego (4a)
+  BE --> FE : alert
+  FE --> Pacjent : komunikat o numerze 112
+else brak sygnałów alarmowych
+  BE -> DB : specjalizacje i usługi kliniki
+  BE -> AI : POST /analyze {opis, specjalizacje kliniki}
+  note right of BE : bez danych osobowych pacjenta
+  AI -> LLM : prompt systemowy + opis
+  LLM --> AI : odpowiedź JSON
+  alt potrzebne doprecyzowanie (max 3 pytania)
+    AI --> BE : pytanie doprecyzowujące
+    BE --> FE : pytanie
+    FE --> Pacjent : pytanie
+    Pacjent -> FE : odpowiedź
+    note over FE, AI : powtarzane do 3 razy, potem 5a
+  else wynik gotowy
+    AI --> BE : {specjalizacje, pilność, uzasadnienie}
+    BE -> BE : walidacja (znane ID specjalizacji, dozwolone wartości)
+    BE -> DB : lekarze i najbliższe wolne terminy (PC-08)
+    BE --> FE : sugestia + lekarze + terminy
+    FE --> Pacjent : wynik i przycisk "Umów wizytę"
+    Pacjent -> FE : "Umów wizytę"
+    FE --> Pacjent : przejście do PC-02
+  end
+end
+
+alt serwis AI niedostępny (7b)
+  BE --> FE : 503
+  FE --> Pacjent : komunikat i ręczny wybór specjalizacji
+end
+@enduml

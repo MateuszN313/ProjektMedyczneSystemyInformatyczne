@@ -1,0 +1,46 @@
+@startuml AK-04_odwolanie-wizyt-lekarza
+title AK-04 Odwołanie wizyt lekarza
+skinparam shadowing false
+autonumber
+
+actor "Admin kliniki" as AK
+participant "Frontend\n(React)" as FE
+participant "Backend\n(Spring Boot)" as BE
+database "PostgreSQL" as DB
+participant "Moduł powiadomień\n(e-mail / SMS)" as NOTIF
+actor Pacjent
+
+AK -> FE : wybiera lekarza, "Nieobecność"
+AK -> FE : zakres dat i powód (L4, urlop, inny)
+FE -> BE : GET /doctors/{id}/appointments?from=...&to=...
+BE -> DB : wizyty w okresie
+DB --> BE : lista wizyt
+BE --> FE : lista wizyt
+FE --> AK : lista wizyt do odwołania
+
+alt brak wizyt (3a)
+  AK -> FE : zatwierdza blokadę terminów
+  FE -> BE : POST /doctors/{id}/absences
+  BE -> DB : zapisz nieobecność i zablokuj terminy
+else są wizyty
+  AK -> FE : zatwierdza odwołanie
+  FE -> BE : POST /doctors/{id}/absences {cancelAppointments: true}
+  BE -> DB : transakcja: nieobecność, wizyty "odwołana", blokada terminów
+  loop dla każdego pacjenta
+    BE -> NOTIF : powiadomienie z propozycją nowego terminu
+    NOTIF -> Pacjent : e-mail / SMS
+    alt błąd wysyłki (6a)
+      NOTIF --> BE : błąd
+      BE -> DB : oznacz pacjenta "do kontaktu telefonicznego"
+    end
+  end
+end
+BE --> FE : 200 OK + podsumowanie
+FE --> AK : liczba odwołanych wizyt i pacjentów do telefonu
+
+note over BE
+  Wariant 4a: przeniesienie wybranych wizyt do innego
+  lekarza tej samej specjalizacji (zamiast odwołania).
+  Zwolnione terminy nie uruchamiają PC-12, bo są zablokowane.
+end note
+@enduml

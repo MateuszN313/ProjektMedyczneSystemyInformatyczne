@@ -1,0 +1,53 @@
+@startuml 03-lekarz
+title Przypadki użycia – Lekarz
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "Lekarz" as LK
+actor "Pacjent" as PC
+actor "Admin kliniki" as AK
+actor "P1 (e-recepta,\ne-skierowanie)" as P1 <<system>>
+actor "System powiadomień" as NOTIF <<system>>
+
+rectangle "Praca lekarza" {
+  usecase "LK-01\nSprawdzenie swoich wizyt" as LK01
+  usecase "LK-02\nWystawienie recepty" as LK02
+  usecase "LK-03\nWypełnienie karty pacjenta" as LK03
+  usecase "LK-04\nHistoria i karta pacjenta" as LK04
+  usecase "LK-05\nGodziny pracy i nieobecności" as LK05
+  usecase "LK-06\nPodgląd formularza pacjenta" as LK06
+  usecase "LK-07\nOznaczenie odbycia wizyty" as LK07
+  usecase "LK-08\nZalecenia i notatka po wizycie" as LK08
+  usecase "LK-09\nWystawienie skierowania" as LK09
+  usecase "LK-10\nEdycja własnego profilu" as LK10
+  usecase "LK-11\nZgłoszenie opinii o sobie" as LK11
+}
+
+LK --> LK01
+LK --> LK02
+LK --> LK03
+LK --> LK04
+LK --> LK05
+LK --> LK06
+LK --> LK07
+LK --> LK08
+LK --> LK09
+LK --> LK10
+LK --> LK11
+
+LK04 ..> LK01 : <<extend>>
+LK06 ..> LK01 : <<extend>>
+LK03 ..> LK06 : <<extend>>\n(kopiuj odpowiedzi)
+
+LK02 --> P1
+LK09 --> P1
+LK02 --> PC
+LK08 --> PC
+LK09 --> PC
+LK07 --> PC
+LK05 --> AK
+LK11 --> AK
+LK08 --> NOTIF
+LK02 --> NOTIF
+@enduml

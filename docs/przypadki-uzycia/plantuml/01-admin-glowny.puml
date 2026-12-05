@@ -1,0 +1,33 @@
+@startuml 01-admin-glowny
+title Przypadki użycia – Admin główny aplikacji
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam nodesep 50
+skinparam ranksep 100
+
+actor "Admin główny" as AG
+actor "Admin kliniki" as AK
+actor "System e-mail" as MAIL <<system>>
+
+rectangle "Zarządzanie platformą" {
+  usecase "AG-01\nDodanie / usunięcie kliniki" as AG01
+  usecase "AG-02\nTworzenie admina kliniki" as AG02
+  usecase "AG-03\nPodgląd statystyk" as AG03
+  usecase "Eksport raportu\n(CSV / PDF)" as EXP
+}
+
+AG --> AG01
+AG --> AG02
+AG --> AG03
+
+EXP ..> AG03 : <<extend>>
+
+AG01 --> AK
+AG02 --> MAIL
+
+legend right
+  AG-01 → Admin kliniki: powiadomienie o usunięciu kliniki
+  AG-02 → System e-mail: link aktywacyjny dla nowego admina
+endlegend
+@enduml

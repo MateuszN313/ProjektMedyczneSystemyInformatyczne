@@ -1,0 +1,53 @@
+@startuml 02-admin-kliniki
+title Przypadki użycia – Admin kliniki
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "Admin kliniki" as AK
+actor "Lekarz" as LK
+actor "Pacjent" as PC
+actor "System e-mail / SMS" as NOTIF <<system>>
+actor "Admin główny" as AG
+
+rectangle "Zarządzanie placówką" {
+  usecase "AK-01\nDodanie / usunięcie lekarza" as AK01
+  usecase "AK-02\nZmiana wyglądu i danych strony" as AK02
+  usecase "AK-03\nRozwiązywanie problemów kont" as AK03
+  usecase "AK-04\nOdwołanie wizyt lekarza" as AK04
+  usecase "AK-05\nZarządzanie specjalizacjami i usługami" as AK05
+  usecase "AK-06\nEdycja grafików lekarzy" as AK06
+  usecase "AK-07\nTworzenie formularza przed wizytą" as AK07
+  usecase "AK-08\nModeracja opinii" as AK08
+  usecase "Przeniesienie wizyt\ndo innego lekarza" as MOVE
+  usecase "Przekazanie zgłoszenia\ndo admina głównego" as ESC
+}
+
+AK --> AK01
+AK --> AK02
+AK --> AK03
+AK --> AK04
+AK --> AK05
+AK --> AK06
+AK --> AK07
+AK --> AK08
+
+AK04 ..> AK01 : <<extend>>\n(usunięcie lekarza)
+MOVE ..> AK04 : <<extend>>
+ESC ..> AK03 : <<extend>>
+
+AK01 --> LK
+AK06 --> LK
+AK08 --> LK
+AK08 --> PC
+AK04 --> PC
+AK03 --> PC
+AK03 --> LK
+
+AK01 --> NOTIF
+AK03 --> NOTIF
+AK04 --> NOTIF
+AK08 --> NOTIF
+
+ESC --> AG
+@enduml

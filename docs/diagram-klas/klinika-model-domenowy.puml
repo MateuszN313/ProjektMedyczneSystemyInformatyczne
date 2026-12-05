@@ -1,0 +1,230 @@
+@startuml klinika-model-domenowy
+title System rezerwacji wizyt w klinikach - model domenowy
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+hide empty members
+
+package "Użytkownicy" {
+  abstract class User {
+    +Long id
+    +String email
+    +String passwordHash
+    +String firstName
+    +String lastName
+    +String phone
+    +Role role
+    +AccountStatus status
+    +int failedLogins
+    +Instant lockedUntil
+  }
+  class MainAdmin
+  class ClinicAdmin
+  class Doctor {
+    +String pwzNumber
+    +String bio
+    +String photoUrl
+    +String experience
+    +List<String> languages
+  }
+  class Patient {
+    +String pesel
+    +String address
+    +boolean rodoConsent
+    +boolean tutorialDone
+    +NotificationPrefs prefs
+  }
+  User <|-- MainAdmin
+  User <|-- ClinicAdmin
+  User <|-- Doctor
+  User <|-- Patient
+}
+
+package "Klinika i oferta" {
+  class Clinic {
+    +Long id
+    +String name
+    +String nip
+    +String address
+    +String email
+    +String phone
+    +ClinicStatus status
+  }
+  class SubscriptionPlan {
+    +String name
+    +int maxDoctors
+    +BigDecimal price
+  }
+  class ClinicSettings {
+    +String logoUrl
+    +String title
+    +String colors
+    +String description
+    +String openingHours
+    +int slotHoldMinutes
+    +int minBookingHours
+  }
+  class Specialization {
+    +Long id
+    +String name
+  }
+  class MedicalService {
+    +Long id
+    +String name
+    +BigDecimal price
+    +int durationMin
+    +boolean visible
+  }
+}
+
+package "Grafik" {
+  class WorkingHours {
+    +DayOfWeek day
+    +LocalTime start
+    +LocalTime end
+    +boolean recurring
+    +ApprovalStatus approval
+  }
+  class Absence {
+    +LocalDate from
+    +LocalDate to
+    +AbsenceReason reason
+  }
+}
+
+package "Wizyty i dokumentacja" {
+  class Appointment {
+    +Long id
+    +Instant startAt
+    +Instant endAt
+    +AppointmentStatus status
+    +BigDecimal price
+    +String cancelReason
+  }
+  enum AppointmentStatus {
+    SCHEDULED
+    CANCELLED
+    COMPLETED
+    NO_SHOW
+  }
+  class MedicalRecordEntry {
+    +String interview
+    +String examination
+    +String icd10Code
+    +boolean draft
+    +Instant createdAt
+  }
+  class Attachment {
+    +String fileName
+    +String url
+  }
+  class Prescription {
+    +String eRxCode
+    +PrescriptionStatus status
+  }
+  class PrescriptionItem {
+    +String drug
+    +String dosage
+    +int quantity
+    +String reimbursement
+  }
+  class Referral {
+    +ReferralType type
+    +String diagnosis
+    +String justification
+    +String eReferralCode
+    +ReferralStatus status
+  }
+  class Recommendation {
+    +String patientText
+    +String internalNote
+  }
+}
+
+package "Formularze" {
+  class FormTemplate {
+    +String name
+    +boolean published
+  }
+  class FormField {
+    +String label
+    +FieldType type
+    +boolean required
+  }
+  class FormSubmission {
+    +Map<Long,String> answers
+    +SubmissionStatus status
+  }
+}
+
+package "Pozostałe" {
+  class Review {
+    +int rating
+    +String content
+    +boolean anonymous
+    +ReviewStatus status
+    +String hiddenReason
+  }
+  class WaitlistEntry {
+    +LocalDate fromDate
+    +LocalDate toDate
+    +String preferredTimes
+    +String channels
+    +WaitlistStatus status
+    +Instant holdUntil
+  }
+  class SupportTicket {
+    +String subject
+    +TicketStatus status
+  }
+  class AccessLog {
+    +Instant accessedAt
+    +String entryType
+  }
+  class Notification {
+    +Channel channel
+    +String type
+    +String content
+    +NotifStatus status
+  }
+}
+
+Clinic "1" --> "1" ClinicSettings
+Clinic "*" --> "1" SubscriptionPlan
+Clinic "1" o-- "*" ClinicAdmin
+Clinic "1" o-- "*" Doctor
+Clinic "1" o-- "*" Specialization
+Clinic "1" o-- "*" FormTemplate
+Specialization "1" o-- "*" MedicalService
+Doctor "*" -- "*" Specialization
+Doctor "*" -- "*" MedicalService
+
+Doctor "1" *-- "*" WorkingHours
+Doctor "1" *-- "*" Absence
+
+Appointment --> AppointmentStatus
+Appointment "*" --> "1" Patient
+Appointment "*" --> "1" Doctor
+Appointment "*" --> "1" MedicalService
+Appointment "1" *-- "*" MedicalRecordEntry
+MedicalRecordEntry "1" *-- "*" Attachment
+Appointment "1" *-- "*" Prescription
+Prescription "1" *-- "1..*" PrescriptionItem
+Appointment "1" *-- "*" Referral
+Appointment "1" *-- "0..1" Recommendation
+Appointment "1" *-- "0..1" FormSubmission
+
+FormTemplate "1" *-- "1..*" FormField
+FormTemplate "*" -- "*" MedicalService
+FormSubmission "*" --> "1" FormTemplate
+
+Review "*" --> "1" Appointment
+Review "*" --> "1" Patient
+WaitlistEntry "*" --> "1" Patient
+WaitlistEntry "*" --> "0..1" Doctor
+WaitlistEntry "*" --> "0..1" Specialization
+WaitlistEntry "*" --> "0..1" Appointment
+SupportTicket "*" --> "1" User
+AccessLog "*" --> "1" Doctor
+AccessLog "*" --> "1" Patient
+Notification "*" --> "1" User
+@enduml

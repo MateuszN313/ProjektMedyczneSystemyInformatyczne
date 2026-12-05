@@ -1,0 +1,86 @@
+APLIKACJA JEST PRZEZNACZONA DLA PLACOWEK PRYWATNYCH / PRZYCHODNI SaaS
+
+
+rating wizyt
+panel lekarz/użytkownik
+sms z otwierdzneiem
+powiadomienie dla uzytkownikow ze zwolnilo się miejsce na dana godzine i czy chcą się przepisac
+historia wizyt, e recepta itp. (przykładowy PDF z intenetu dla funkcjonalność)
+formularz przed wizyta (jak na znanylekarz)
+
+1. logowanie i rejestracja
+2. baza
+3. admin
+4. rozwiązanie dla użytkownika (interfejs)
+
+AI assistant pomagający prypisac objawy do lekarza
+
+przwodnik (może być ai)
+
+Frontend: React (JavaScript) + React Router + Axios + Tailwind CSS
+Backend, Serwis AI: Python + FastAPI 
+Baza danych: PostgreSQL
+Uruchamianie: Docker Compose (frontend, backend, baza, serwis AI)
+Repo i zadania: GitHub
+
+PRZYPADKI UZYCIA
+
+ADMIN GLOWNY APLIKACJI
+- dodanie / usuniecie kliniki
+- tworzenie admina kliniki
+- blokada placówki (jak nie oplaci)
+- podgląd statystyk
+
+
+
+ADMIN KLINIKI
+- możliwość dodania/usuniecia lekarza 
+- możliwość zmiany frontendu (logo, tytul, dane kliniki, informacje kontaktowe itp.)
+- rozwiazywanie problemów kont pancjentow/lekarzy
+- odowlywnaie wizyt lekarzy w razie L4 itp. itd.
+- zarzadzanie specjalizacjami i usulugami (nazwy, ceny itp.)
+- edycja grafikow lekarzy
+- tworzenie formularza prze wizyta
+- moderacja opinii
+
+
+
+
+
+LEKARZ
+- może sprawdzić swoje wizyty
+- dodanie recept pacjentowi itp. itd.
+- wypelnienie karty pacjenta
+- sprawdzenie historii pacjenta / dostep do karty pacjenta
+- możliwość nieobecności i zaznacznia dni oraz godzin pracy
+- podgląd formularza pacjenta
+- oznaczenie odbycia się wizyty pacjenta 
+- zalecenia i notatka po wizycie
+- wystawienie skierowania jeśli konieczne
+- edycja własnego profilu (zdejcie opis itp. itd.)
+
+
+
+
+PACJENT
+- rejestracja / logowanie
+- umówienie wizyty
+- dodanie opinii o leakrzu
+- sprawdzenie lekarzy i ich opinii (godzin pracy itp. itd.)
+- korzystanie z ogólnodostępnego asystenta ai
+- możliwość obejrzenia tutorialu (przewodnik po stronie)
+- odowlanie / przelozenie wizyty
+- wolne terminy
+- formularz przed wizyta
+- historia wizyt
+- zarzadzanie kontem
+
+
+
+
+
+
+
+
+
+

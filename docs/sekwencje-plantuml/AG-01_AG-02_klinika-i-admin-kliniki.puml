@@ -1,0 +1,56 @@
+@startuml AG-01_AG-02_klinika-i-admin-kliniki
+title AG-01 Dodanie kliniki i AG-02 Tworzenie admina kliniki
+skinparam shadowing false
+autonumber
+
+actor "Admin główny" as AG
+participant "Frontend\n(React)" as FE
+participant "Backend\n(Spring Boot)" as BE
+database "PostgreSQL" as DB
+participant "System e-mail" as MAIL
+
+== AG-01 Dodanie kliniki ==
+AG -> FE : "Dodaj klinikę", wypełnia formularz
+FE -> BE : POST /clinics {nazwa, NIP, adres, e-mail, telefon, plan}
+BE -> DB : sprawdź unikalność NIP i e-mail
+
+alt dane poprawne i unikalne
+  BE -> DB : utwórz klinikę (status "aktywna") i domyślną konfigurację
+  BE --> FE : 201 Created
+  FE --> AG : klinika dodana
+else błędne dane lub NIP istnieje (4a, 4b)
+  BE --> FE : 400 / 409
+  FE --> AG : wskazane błędne pola
+end
+
+== AG-02 Tworzenie admina kliniki ==
+AG -> FE : wybiera klinikę, "Dodaj administratora"
+FE -> BE : POST /clinics/{id}/admins {imię, nazwisko, e-mail, telefon}
+BE -> DB : sprawdź unikalność e-mail
+
+alt e-mail wolny
+  BE -> DB : utwórz konto (rola "admin kliniki") i token ustawienia hasła
+  BE -> MAIL : link do ustawienia hasła
+  alt wysyłka udana
+    MAIL --> BE : OK
+    BE --> FE : 201 Created
+  else błąd wysyłki (6b)
+    MAIL --> BE : błąd
+    BE --> FE : 201 + opcja ponownej wysyłki
+  end
+  FE --> AG : konto utworzone
+else e-mail zajęty (5a)
+  BE --> FE : 409
+  FE --> AG : komunikat
+end
+
+== Usunięcie kliniki (alternatywa AG-01) ==
+AG -> FE : "Usuń klinikę"
+FE -> BE : GET /clinics/{id}/impact
+BE --> FE : liczba lekarzy, wizyt, kart pacjentów
+FE --> AG : ostrzeżenie i prośba o potwierdzenie
+AG -> FE : potwierdza
+FE -> BE : DELETE /clinics/{id}
+BE -> DB : archiwizuj dane i usuń klinikę
+BE -> MAIL : powiadomienie admina kliniki
+@enduml

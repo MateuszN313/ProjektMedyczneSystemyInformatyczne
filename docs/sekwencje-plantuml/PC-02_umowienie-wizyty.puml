@@ -1,0 +1,42 @@
+@startuml PC-02_umowienie-wizyty
+title PC-02 Umówienie wizyty
+skinparam shadowing false
+autonumber
+
+actor Pacjent
+participant "Frontend\n(React)" as FE
+participant "Backend\n(Spring Boot)" as BE
+database "PostgreSQL" as DB
+participant "Moduł powiadomień\n(e-mail / SMS)" as NOTIF
+
+Pacjent -> FE : wybiera specjalizację lub usługę
+FE -> BE : GET /doctors?serviceId=...
+BE -> DB : lekarze, grafiki, umówione wizyty
+DB --> BE : dane
+BE --> FE : lekarze i wolne terminy (PC-08)
+FE --> Pacjent : lista lekarzy i terminów
+
+Pacjent -> FE : wybiera lekarza i termin
+FE --> Pacjent : podsumowanie (lekarz, data, usługa, cena)
+Pacjent -> FE : potwierdza rezerwację
+FE -> BE : POST /appointments {doctorId, serviceId, start}
+BE -> DB : sprawdź termin i zapisz wizytę (transakcja)
+
+alt termin wolny
+  DB --> BE : zapisano (status "umówiona")
+  BE -> NOTIF : potwierdzenie (e-mail + SMS)
+  BE --> FE : 201 Created
+  FE --> Pacjent : potwierdzenie + przypomnienie o formularzu (PC-09)
+else termin zajęty w międzyczasie (5a)
+  DB --> BE : konflikt (unikalność doctor_id + start)
+  BE -> DB : najbliższe wolne terminy
+  BE --> FE : 409 Conflict + propozycje
+  FE --> Pacjent : informacja i najbliższe terminy
+end
+
+note over BE, DB
+  Brak wolnych terminów (2a): FE proponuje
+  innego lekarza lub zapis na listę oczekujących (PC-12).
+  Niezalogowany pacjent (1b): przekierowanie do PC-01.
+end note
+@enduml

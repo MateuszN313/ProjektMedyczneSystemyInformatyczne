@@ -1,0 +1,49 @@
+@startuml 00-przeglad
+title Diagram ogólny – aktorzy i moduły systemu
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "Pacjent" as PC
+actor "Lekarz" as LK
+actor "Admin kliniki" as AK
+actor "Admin główny" as AG
+
+rectangle "System rezerwacji wizyt w klinikach (SaaS)" {
+  usecase "Konto i logowanie\n(PC-01, PC-11)" as M1
+  usecase "Rezerwacja wizyt\n(PC-02, PC-07, PC-08, PC-12)" as M2
+  usecase "Lekarze i opinie\n(PC-03, PC-04, AK-08, LK-11)" as M3
+  usecase "Asystent AI i przewodnik\n(PC-05, PC-06, PC-13)" as M4
+  usecase "Formularze i historia wizyt\n(PC-09, PC-10, AK-07, LK-06)" as M5
+  usecase "Dokumentacja medyczna\n(LK-02, LK-03, LK-04, LK-08, LK-09)" as M6
+  usecase "Praca lekarza\n(LK-01, LK-05, LK-07, LK-10)" as M7
+  usecase "Zarządzanie placówką\n(AK-01…AK-06)" as M8
+  usecase "Zarządzanie platformą\n(AG-01, AG-02, AG-03)" as M9
+}
+
+actor "System e-mail / SMS" as NOTIF <<system>>
+actor "P1 (e-recepta, e-skierowanie)" as P1 <<system>>
+actor "Serwis AI" as AI <<system>>
+
+PC --> M1
+PC --> M2
+PC --> M3
+PC --> M4
+PC --> M5
+LK --> M1
+LK --> M5
+LK --> M6
+LK --> M7
+LK --> M3
+AK --> M3
+AK --> M5
+AK --> M8
+AG --> M9
+
+M1 --> NOTIF
+M2 --> NOTIF
+M8 --> NOTIF
+M9 --> NOTIF
+M6 --> P1
+M4 --> AI
+@enduml

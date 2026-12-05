@@ -1,0 +1,56 @@
+@startuml PC-07_odwolanie-wizyty-i-PC-12_lista-oczekujacych
+title PC-07 Odwołanie wizyty i PC-12 obsługa zwolnionego terminu
+skinparam shadowing false
+autonumber
+
+actor Pacjent
+actor "Pacjent z listy\noczekujących" as PW
+participant "Frontend\n(React)" as FE
+participant "Backend\n(Spring Boot)" as BE
+database "PostgreSQL" as DB
+participant "Moduł powiadomień" as NOTIF
+
+== PC-07 Odwołanie wizyty ==
+Pacjent -> FE : "Moje wizyty", "Odwołaj"
+FE -> BE : DELETE /appointments/{id}
+BE -> BE : sprawdź czas do wizyty
+
+alt mniej niż 24 h (2b)
+  BE --> FE : 403 + telefon kliniki
+  FE --> Pacjent : zmiana online niemożliwa
+else co najmniej 24 h
+  BE -> DB : status "odwołana", zwolnij termin
+  BE -> NOTIF : powiadomienie lekarza
+  BE --> FE : 200 OK
+  FE --> Pacjent : wizyta odwołana
+end
+
+== PC-12 Obsługa zwolnionego terminu ==
+BE -> DB : znajdź aktywne wpisy pasujące do terminu (kolejność zapisu)
+
+alt brak pasujących wpisów (6a)
+  BE -> DB : termin wraca do puli wolnych
+else jest pasujący wpis
+  BE -> DB : blokada terminu dla pacjenta (np. 30 min)
+  BE -> NOTIF : propozycja z linkiem "Zarezerwuj"
+  NOTIF -> PW : SMS / e-mail / powiadomienie w aplikacji
+
+  alt pacjent potwierdza w czasie blokady
+    PW -> FE : otwiera link, potwierdza
+    FE -> BE : POST /waitlist/offers/{id}/accept
+    BE -> DB : transakcja: nowa wizyta, wpis "zrealizowany"
+    opt wpis powiązany z wcześniejszą wizytą (9a)
+      BE -> DB : odwołaj starą wizytę i zwolnij jej termin
+      BE -> BE : ponownie obsłuż zwolniony termin
+    end
+    BE -> NOTIF : potwierdzenie jak w PC-02
+    BE --> FE : 200 OK
+  else odrzuca lub brak odpowiedzi (8a, 8b)
+    BE -> DB : zdejmij blokadę, wpis pozostaje aktywny
+    BE -> BE : propozycja dla kolejnej osoby
+  else termin zajęty po wygaśnięciu blokady (8c)
+    BE --> FE : 409
+    FE --> PW : informacja, wpis nadal aktywny
+  end
+end
+@enduml

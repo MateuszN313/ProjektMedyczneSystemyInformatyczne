@@ -1,0 +1,63 @@
+@startuml 04-pacjent
+title Przypadki użycia – Pacjent
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "Pacjent" as PC
+actor "Lekarz" as LK
+actor "Admin kliniki" as AK
+actor "System e-mail / SMS" as NOTIF <<system>>
+actor "Serwis AI" as AI <<system>>
+
+rectangle "Pacjent" {
+  usecase "PC-01\nRejestracja / logowanie" as PC01
+  usecase "PC-02\nUmówienie wizyty" as PC02
+  usecase "PC-03\nDodanie opinii o lekarzu" as PC03
+  usecase "PC-04\nPrzeglądanie lekarzy i opinii" as PC04
+  usecase "PC-05\nAsystent AI" as PC05
+  usecase "PC-06\nTutorial (przewodnik)" as PC06
+  usecase "PC-07\nOdwołanie / przełożenie wizyty" as PC07
+  usecase "PC-08\nSprawdzenie wolnych terminów" as PC08
+  usecase "PC-09\nFormularz przed wizytą" as PC09
+  usecase "PC-10\nHistoria wizyt" as PC10
+  usecase "PC-11\nZarządzanie kontem" as PC11
+  usecase "PC-12\nLista oczekujących i zwolniony termin" as PC12
+  usecase "PC-13\nDobór specjalisty wg objawów" as PC13
+}
+
+PC --> PC01
+PC --> PC02
+PC --> PC03
+PC --> PC04
+PC --> PC05
+PC --> PC06
+PC --> PC07
+PC --> PC08
+PC --> PC09
+PC --> PC10
+PC --> PC11
+PC --> PC12
+
+PC02 ..> PC08 : <<include>>
+PC13 ..> PC08 : <<include>>
+PC01 ..> PC02 : <<extend>>\n(niezalogowany)
+PC12 ..> PC02 : <<extend>>\n(brak terminów)
+PC13 ..> PC05 : <<extend>>\n(opis objawów)
+PC03 ..> PC10 : <<extend>>
+PC04 ..> PC02 : <<extend>>
+PC07 ..> PC08 : <<include>>\n(przełożenie)
+
+PC05 --> AI
+PC13 --> AI
+PC02 --> LK
+PC07 --> LK
+PC09 --> LK
+PC03 --> AK : moderacja
+PC03 --> LK
+PC01 --> NOTIF
+PC02 --> NOTIF
+PC07 --> NOTIF
+PC11 --> NOTIF
+PC12 --> NOTIF
+@enduml

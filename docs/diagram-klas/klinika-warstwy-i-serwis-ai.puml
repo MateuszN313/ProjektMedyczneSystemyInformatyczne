@@ -1,0 +1,123 @@
+@startuml klinika-warstwy-i-serwis-ai
+title Warstwa aplikacyjna - Spring Boot i serwis AI (FastAPI)
+skinparam classAttributeIconSize 0
+hide empty members
+left to right direction
+
+package "Backend (Java, Spring Boot)" {
+  class AuthController {
+    +register()
+    +login()
+    +activate()
+    +resetPassword()
+  }
+  class AppointmentController {
+    +book()
+    +cancel()
+    +reschedule()
+    +markCompleted()
+  }
+  class AvailabilityController {
+    +freeSlots()
+  }
+  class WaitlistController {
+    +subscribe()
+    +accept()
+  }
+  class MedicalController {
+    +addRecordEntry()
+    +issuePrescription()
+    +issueReferral()
+  }
+  class AiChatController {
+    +chat()
+    +recommendSpecialist()
+  }
+
+  class AuthService
+  class AppointmentService
+  class AvailabilityService {
+    +computeFreeSlots()
+  }
+  class WaitlistService {
+    +onSlotFreed()
+    +expireHolds()
+  }
+  class ScheduleService {
+    +saveWorkingHours()
+    +registerAbsence()
+  }
+  class MedicalRecordService
+  class NotificationService {
+    +send()
+  }
+  class AiAssistantService {
+    +ask()
+    +triage()
+  }
+  class EmergencyRuleChecker {
+    +hasAlarmSigns()
+  }
+  interface ErxClient {
+    +sendPrescription()
+    +sendReferral()
+  }
+  interface AiServiceClient {
+    +chat()
+    +triage()
+  }
+  class JpaRepositories <<Spring Data JPA>>
+}
+
+package "Serwis AI (Python, FastAPI)" {
+  class ChatRouter {
+    +POST /chat
+  }
+  class TriageRouter {
+    +POST /triage
+  }
+  class TriageService {
+    +analyze()
+  }
+  class PromptBuilder
+  class LlmClient <<zewnętrzny LLM>> {
+    +complete()
+  }
+  class TriageResult {
+    +specializations
+    +urgency
+    +reasoning
+  }
+}
+
+AuthController --> AuthService
+AppointmentController --> AppointmentService
+AvailabilityController --> AvailabilityService
+WaitlistController --> WaitlistService
+MedicalController --> MedicalRecordService
+AiChatController --> AiAssistantService
+
+AppointmentService --> AvailabilityService
+AppointmentService --> WaitlistService
+AppointmentService --> NotificationService
+WaitlistService --> NotificationService
+WaitlistService --> AvailabilityService
+ScheduleService --> WaitlistService
+ScheduleService --> NotificationService
+MedicalRecordService --> ErxClient
+MedicalRecordService --> NotificationService
+AiAssistantService --> EmergencyRuleChecker
+AiAssistantService --> AiServiceClient
+AiAssistantService --> AvailabilityService
+AppointmentService --> JpaRepositories
+AvailabilityService --> JpaRepositories
+
+AiServiceClient ..> ChatRouter : HTTP REST
+AiServiceClient ..> TriageRouter : HTTP REST
+
+ChatRouter --> TriageService
+TriageRouter --> TriageService
+TriageService --> PromptBuilder
+TriageService --> LlmClient
+TriageService --> TriageResult
+@enduml

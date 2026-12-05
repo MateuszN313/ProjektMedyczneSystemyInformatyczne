@@ -1,0 +1,52 @@
+@startuml PC-01_rejestracja-i-logowanie
+title PC-01 Rejestracja i logowanie pacjenta
+skinparam shadowing false
+autonumber
+
+actor Pacjent
+participant "Frontend\n(React)" as FE
+participant "Backend\n(Spring Boot)" as BE
+database "PostgreSQL" as DB
+participant "System e-mail" as MAIL
+
+== Rejestracja ==
+Pacjent -> FE : formularz (dane, PESEL, zgody RODO)
+FE -> BE : POST /auth/register
+BE -> DB : sprawdź unikalność e-mail i PESEL
+alt dane poprawne i unikalne
+  BE -> DB : zapisz konto (nieaktywne), hasło jako hash
+  BE -> DB : zapisz token aktywacyjny
+  BE -> MAIL : link aktywacyjny
+  BE --> FE : 201 Created
+  FE --> Pacjent : "Sprawdź e-mail"
+  Pacjent -> FE : klika link aktywacyjny
+  FE -> BE : POST /auth/activate {token}
+  BE -> DB : aktywuj konto
+  BE --> FE : JWT
+  FE --> Pacjent : zalogowany
+else e-mail lub PESEL istnieje (4a) / hasło niepoprawne (4b)
+  BE --> FE : 409 / 400 z opisem błędu
+  FE --> Pacjent : komunikat, propozycja logowania
+end
+
+== Logowanie ==
+Pacjent -> FE : e-mail i hasło
+FE -> BE : POST /auth/login
+BE -> DB : pobierz konto i licznik błędnych prób
+alt hasło poprawne i konto aktywne
+  BE --> FE : JWT
+  FE --> Pacjent : panel pacjenta
+else błędne dane
+  BE -> DB : zwiększ licznik prób
+  BE --> FE : 401
+  FE --> Pacjent : komunikat
+else wiele błędnych prób (1c)
+  BE --> FE : 423 Locked (blokada czasowa)
+  FE --> Pacjent : konto czasowo zablokowane
+end
+
+== Reset hasła (1b) ==
+Pacjent -> FE : "Nie pamiętam hasła"
+FE -> BE : POST /auth/forgot-password
+BE -> MAIL : link resetujący
+@enduml
