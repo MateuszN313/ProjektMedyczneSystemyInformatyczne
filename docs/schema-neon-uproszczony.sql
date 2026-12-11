@@ -1,7 +1,4 @@
--- Schemat bazy (PostgreSQL / Neon) - wersja uproszczona
--- Na podstawie wcześniejszego schematu, z usuniętymi tabelami:
--- account_tokens, login_attempts, cała sekcja D (powiadomienia), sekcja G (opinie/zgłoszenia), medical_access_log.
--- Uruchom w Neon SQL Editor na świeżej bazie.
+-- Schemat bazy (PostgreSQL / Neon) 
 
 BEGIN;
 
