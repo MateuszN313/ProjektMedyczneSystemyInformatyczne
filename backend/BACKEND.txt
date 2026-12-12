@@ -1,3 +1,6 @@
+Mateusz - modele i endpointy
+Patryk - repozytoria i serwisy
+
 wersja python >= 3.11
 
 instrukcja odtworzenia środowiska:
