@@ -4,7 +4,7 @@ from fastapi import HTTPException, status
 from pwdlib import PasswordHash
 from src.core.config import settings
 
-password_hash = PasswordHash.recomended(settings.SECRET_KEY)
+password_hash = PasswordHash.recommended()
 
 def hash_password(password: str) -> str:
     return password_hash.hash(password)
